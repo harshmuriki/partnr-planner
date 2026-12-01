@@ -63,8 +63,7 @@ plan_config:
   subgoal_mode: flat             # flat | object_centric
   object_task_max_regrounds: 4   # failure re-groundings of one object task before it is skipped
   object_task_max_reviews: 2     # final reviews that may add object tasks
-  # next_to(obj, ref, furniture) subgoal (defined in vlm_tamp_pddl_planner.yaml, off there). On for RailPlanner;
-  # VLM-TAMP keeps its own default.
+  # next_to(obj, ref, furniture) subgoal (defined in vlm_tamp_pddl_planner.yaml, on there too).
   next_to_subgoal: true
   two_phase: false
   max_explore_phases: 6          # after this the selector is skipped and interact is forced

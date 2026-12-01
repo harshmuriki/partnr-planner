@@ -456,8 +456,8 @@ class VlmTampPddlPlanner(Planner):
         # Treat movable objects with an annotated interior (e.g. a fruit basket) as
         # containers: listed for in(x, <container>) and planned with place_in_object.
         self.movable_containers = bool(self.plan_config.get("movable_containers", True))
-        # next_to(<movable>, <reference_movable>, <surface_furniture>) subgoal; off = prompt and plans unchanged.
-        self.next_to_subgoal = bool(self.plan_config.get("next_to_subgoal", False))
+        # next_to(<movable>, <reference_movable>, <surface_furniture>) subgoal (on by default); off = no next_to in prompt or domain.
+        self.next_to_subgoal = bool(self.plan_config.get("next_to_subgoal", True))
         # evaluation.pddl_baseline (baseline yaml) or plan_config.pddl_baseline
         self.pddl_baseline_html = self._read_pddl_baseline_flag()
 
