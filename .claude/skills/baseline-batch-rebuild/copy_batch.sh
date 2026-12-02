@@ -32,7 +32,21 @@ python3 - "$NEW/status.py" "$OLD" <<'EOF'
 import sys
 p, old = sys.argv[1], sys.argv[2]
 s = open(p).read()
-if "ORIGINAL" not in s:
+if "ORIGINALS = [" in s:  # copy of a copy: also remap summaries that name the batch copied from
+    s = s.replace("ORIGINALS = [", f'ORIGINALS = ["{old}", ', 1)
+    open(p, "w").write(s)
+elif "ORIGINAL = " in s:
+    s = s.replace("ORIGINAL = ", f'ORIGINALS = ["{old}", ', 1)
+    line = next(l for l in s.splitlines() if l.startswith("ORIGINALS = ["))
+    s = s.replace(line, line + "]", 1)
+    s = s.replace('''                        if record.get("output", "").startswith(ORIGINAL + "/"):
+                            record["output"] = str(ROOT) + record["output"][len(ORIGINAL):]
+''', '''                        for original in ORIGINALS:
+                            if record.get("output", "").startswith(original + "/"):
+                                record["output"] = str(ROOT) + record["output"][len(original):]
+''')
+    open(p, "w").write(s)
+elif "ORIGINAL" not in s:
     s = s.replace('ROOT = Path(__file__).resolve().parent\n',
                   f'ROOT = Path(__file__).resolve().parent\nORIGINAL = "{old}"\n', 1)
     a = '                        record["experiment"] = str(attempt)\n'

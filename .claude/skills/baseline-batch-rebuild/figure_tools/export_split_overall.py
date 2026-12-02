@@ -32,7 +32,7 @@ for ext in ['html', 'pdf', 'png']:
 
 def panel(ax):
     keys = ['task_success_percent', 'SPL_percent', 'task_completion_percent', 'TC_SPL_action_percent']
-    ticks = ['Task success', r'SPL$_{\mathit{act}}$', 'Task completion', r'TC-SPL$_{\mathit{act}}$']
+    ticks = ['Task success', r'SPL$_{\mathit{act}}$', 'Task completion', r'TCPL$_{\mathit{act}}$']
     scale = .01
     for i, (row, color, label) in enumerate(zip(rows, colors, labels)):
         values = [float(row[k]) * scale for k in keys]
@@ -72,7 +72,7 @@ for item in manifest['figures']:
         item.update(title='Success, completion, and execution efficiency (0–1)',
                     recommended_width_inches=7.16, pixel_dimensions=[4296,1860], png_dpi=600,
                     width=687.36, height=297.6,
-                    data_note='SPL and TC-SPL use recorded skill attempts relative to human reference action counts; sourced from tc_spl_data.json via refresh_paper_action_spl.py.')
+                    data_note='SPL and TCPL use recorded skill attempts relative to human reference action counts; sourced from tc_spl_data.json via refresh_paper_action_spl.py.')
         item.pop('raster_scale', None)
         item.pop('split_exports', None)
 manifest_path.write_text(json.dumps(manifest, indent=2)+'\n')

@@ -8,16 +8,16 @@ import re
 
 OUT=Path(os.environ['FIG_DIR'])
 CAPTIONS={
-'01_success_efficiency_completion':'Task success, completion, and execution efficiency across three baselines (450 episodes each). SPL and TC-SPL are weighted by skill-action counts relative to human reference executions.',
+'01_success_efficiency_completion':'Task success, completion, and execution efficiency across three baselines (450 episodes each). SPL and TCPL are weighted by skill-action counts relative to human reference executions.',
 '01a_success_completion':'Task success and mean task completion across three baselines (450 episodes each).',
-'01b_spl_tc_spl':'Execution efficiency across three baselines: simulator-step-weighted SPL and skill-action-weighted TC-SPL in this saved snapshot.',
+'01b_spl_tc_spl':'Execution efficiency across three baselines: simulator-step-weighted SPL and skill-action-weighted TCPL in this saved snapshot.',
 '02_spl_by_task':'Per-task SPL across three baselines, averaged over evaluated variants and repetitions. SPL uses skill-action counts relative to human reference executions.',
-'03_tc_spl_by_initial_memory':'Action-weighted TC-SPL under accurate, incomplete, and outdated initial memory, averaged over 150 episodes per baseline and memory condition.',
-'04_tc_spl_scenario_memory_three_baselines':'Action-weighted TC-SPL across environment scenarios and initial memory conditions for each baseline. Target exists, on surface, and no distractors denote the shared BASE configuration.',
-'05_tc_spl_heatmap':'Action-weighted TC-SPL by baseline, initial memory, and environment scenario; cell values summarize the evaluated episodes for each combination.',
+'03_tc_spl_by_initial_memory':'Action-weighted TCPL under accurate, incomplete, and outdated initial memory, averaged over 150 episodes per baseline and memory condition.',
+'04_tc_spl_scenario_memory_three_baselines':'Action-weighted TCPL across environment scenarios and initial memory conditions for each baseline. Target exists, on surface, and no distractors denote the shared BASE configuration.',
+'05_tc_spl_heatmap':'Action-weighted TCPL by baseline, initial memory, and environment scenario; cell values summarize the evaluated episodes for each combination.',
 '06_failure_findings':'Rule-based failure finding rates among unsuccessful episodes for each baseline; multiple findings may apply to one episode.',
 '07_inefficiency_findings':'Rule-based inefficiency finding rates among all evaluated episodes for each baseline; multiple findings may apply to one episode.',
-'08_tc_spl_change_from_base':'Change in action-weighted TC-SPL relative to BASE on matched tasks, averaged equally over three memory conditions and reported in percentage points.',
+'08_tc_spl_change_from_base':'Change in action-weighted TCPL relative to BASE on matched tasks, averaged equally over three memory conditions and reported in percentage points.',
 '09_failure_findings_heatmap':'Percentage of unsuccessful episodes exhibiting each rule-based failure finding, by baseline; findings may overlap.',
 '10_inefficiency_findings_heatmap':'Percentage of all evaluated episodes exhibiting each rule-based inefficiency finding, by baseline; findings may overlap.',
 '11_task_descriptions_and_goals':'Seven household tasks and their BASE goal conditions, including the spatial, object-state, and execution-history requirements used in evaluation.'}

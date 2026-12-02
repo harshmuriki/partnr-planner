@@ -5,9 +5,11 @@ description: Replace or add runs in the 5-rep baseline batch (ReAct / VLM-TAMP /
 
 # Rebuilding a baseline batch
 
-Paths relative to the repo root. Offline (no simulator or API calls). Current batch with the VLM-TAMP T4 basket
-rerun: `results/all_baselines_5reps_vlmtamp_t4basket_20261030` (its README lists what was done and the
-validation numbers). Never modify `results/all_baselines_5reps_20261005_001408`: make a new folder.
+Paths relative to the repo root. Offline (no simulator or API calls). Current batch: `results/all_baselines_5reps_t7evalfix_20261201` (VLM-TAMP next_to rerun, T7 rescored for the
+set_predicate number>1 evaluator fix; `README_t7evalfix.md` has what was done and the validation numbers). Never
+modify an earlier batch (`results/all_baselines_5reps_20261005_001408`, `..._vlmtamp_t4basket_20261030`,
+`..._vlmtamp_nextto_20261201`): make a new folder. A copy of a copy works: `copy_batch.sh` makes `status.py`
+remap summaries naming any earlier batch in the chain.
 
 Layout the scripts expect: `<planner>/<VARIANT>/repeat_<N>/attempt_*/summary.json` (`{"jobs": [job]}` with
 `output` = run dir) + `runs/<run_id>/`; `batch.json` lists allocations; `status.py` picks the newest attempt.

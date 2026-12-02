@@ -52,7 +52,7 @@ if has figures; then
     LIBS=$(mktemp -d); ln -s "$(ls /nethome/vmuriki3/miniconda3/pkgs/alsa-lib-*/lib/libasound.so.2 | head -1)" "$LIBS/"
     LD_LIBRARY_PATH=$LIBS $PY "$SKILL/figure_tools/export_figures.py" "$BATCH" "$FIG_DIR" --overwrite | tail -3
     rm -r "$LIBS"
-    for t in refresh_paper_action_spl export_split_overall export_task_spl_bars add_paper_captions make_findings_heatmaps; do
+    for t in refresh_paper_action_spl export_split_overall export_metrics_by_memory export_overall_by_memory export_task_spl_bars add_paper_captions make_findings_heatmaps make_cost_figure make_token_breakdown make_findings_combined; do
         $PY "$SKILL/figure_tools/$t.py" | tail -1
     done
 fi

@@ -107,8 +107,6 @@ class SimBasedPredicates:
         if is_same_entity_b and entity_handles_b[0] is None:
             raise ValueError("`is_same_entity_b` incompatible with NoneType entity b.")
 
-        res = PropositionResult(False, default_info)
-
         # case: matching entity b is required
         if is_same_entity_b:
             for entity_handle_b in entity_handles_b:
@@ -120,7 +118,9 @@ class SimBasedPredicates:
                     count += 1
                     if count >= number:
                         return res
-            return res
+            # Fewer than `number` entities matched any single entity b. Return False, not the
+            # result of the last pair checked (which may be a satisfied one).
+            return PropositionResult(False, default_info)
 
         # case: any or empty entity b
         count = 0
@@ -133,7 +133,7 @@ class SimBasedPredicates:
             count += 1
             if count >= number:
                 return res
-        return res
+        return PropositionResult(False, default_info)
 
     @classmethod
     def is_on_top(

@@ -35,6 +35,8 @@ with sync_playwright() as pw:
  def save(stem,title,selector,width,remove=(),heading=False):
   node=page.locator(selector)
   content=node.evaluate('''(el,remove)=>{const c=el.cloneNode(true);for(const sel of remove)c.querySelectorAll(sel).forEach(n=>n.remove());return c.outerHTML;}''',list(remove))
+  # Paper name for the metric: the compiled dashboard bundle still says TC-SPL.
+  content=content.replace('TC-SPL','TCPL')
   ep=browser.new_page(viewport={'width':width,'height':1400},device_scale_factor=args.scale)
   heading_html=f'<h2 class="export-title">{html.escape(title)}</h2>' if heading else ''
   document='<!doctype html><html><head><meta charset="utf-8">'+styles+'''<style>
@@ -70,10 +72,10 @@ with sync_playwright() as pw:
  save('02_spl_by_task','SPL by task across three baselines','.breakdown-lines',1150,heading=True)
  page.get_by_label('Completion grouping',exact=True).select_option('memory')
  page.get_by_label('Breakdown metric',exact=True).select_option('tca')
- save('03_tc_spl_by_initial_memory','TC-SPL by initial memory across three baselines','.breakdown-lines',1150,heading=True)
- save('04_tc_spl_scenario_memory_three_baselines','TC-SPL by scenario and initial memory','#scenario-memory',2200,remove=['.controls','.memory-tables','.memory-methods','.memory-subtitle'])
- # The dashboard's former 9x5 TC-SPL heatmap section now holds the change-from-BASE chart (paper figure 08).
- save('08_tc_spl_change_from_base','Change in TC-SPL from BASE by scenario','#memory-scenario-heatmap',1450,remove=['.controls>label','.definition'])
+ save('03_tc_spl_by_initial_memory','TCPL by initial memory across three baselines','.breakdown-lines',1150,heading=True)
+ save('04_tc_spl_scenario_memory_three_baselines','TCPL by scenario and initial memory','#scenario-memory',2200,remove=['.controls','.memory-tables','.memory-methods','.memory-subtitle'])
+ # The dashboard's former 9x5 TCPL heatmap section now holds the change-from-BASE chart (paper figure 08).
+ save('08_tc_spl_change_from_base','Change in TCPL from BASE by scenario','#memory-scenario-heatmap',1450,remove=['.controls>label','.definition'])
  save('06_failure_findings','Failure findings across baselines','.finding-comparison [data-category="failure"]',1150)
  save('07_inefficiency_findings','Inefficiency findings across baselines','.finding-comparison [data-category="inefficiency"]',1150)
  assert len(manifest)==7
@@ -93,7 +95,7 @@ with (out/'metric_percentages.csv').open('w',newline='') as f:
      scores.append(100*mean(vals) if vals else '')
     writer.writerow([grouping,group,baseline['label'],len(rs),*scores])
 source_files=['baseline_dashboard.html','tc_spl_data.json','uncertainty_classifier/dashboard_data.json']
-metadata={'figures':manifest,'source_root':str(root),'filters':{'task':'all','memory':'all','scenario':'all','repetitions':'all five; latest attempt only'},'metric_definition':{'SPL':'binary success weighted by high-level action efficiency (spl)','TC-SPL':'completion weighted by high-level action efficiency (historical tcae)'},'sources':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in source_files}}
+metadata={'figures':manifest,'source_root':str(root),'filters':{'task':'all','memory':'all','scenario':'all','repetitions':'all five; latest attempt only'},'metric_definition':{'SPL':'binary success weighted by high-level action efficiency (spl)','TCPL':'completion weighted by high-level action efficiency (historical tcae)'},'sources':{name:hashlib.sha256((root/name).read_bytes()).hexdigest() for name in source_files}}
 (out/'manifest.json').write_text(json.dumps(metadata,indent=2))
 (out/'README.md').write_text('''# Dashboard figures
 
@@ -101,15 +103,15 @@ Exactly seven figures, each supplied as a high-resolution PNG, vector PDF, and s
 
 All tasks, all memory conditions, all scenarios, all five repetitions; newest saved attempt per run. There are 1,350 runs (450 per baseline). No simulator or model calls were made.
 
-1. Success, efficiency, and completion: task success, SPL, task completion, and TC-SPL.
+1. Success, efficiency, and completion: task success, SPL, task completion, and TCPL.
 2. SPL by task: simulator-step-weighted binary success, compared across baselines.
-3. Initial memory versus TC-SPL: action-based TC-SPL, compared across baselines.
-4. TC-SPL by scenario and initial memory: three baseline line charts combined into one figure.
-5. TC-SPL heatmap: 9 baseline/memory rows by 5 unique scenarios.
+3. Initial memory versus TCPL: action-based TCPL, compared across baselines.
+4. TCPL by scenario and initial memory: three baseline line charts combined into one figure.
+5. TCPL heatmap: 9 baseline/memory rows by 5 unique scenarios.
 6. Failure findings: percent of unsuccessful runs with each finding.
 7. Inefficiency findings: percent of all selected runs with each finding.
 
-TC-SPL means action-based completion efficiency (JSON tcae); TC-Steps is not exported. SPL uses high-level action counts; the step-based variant is SPL_S (spl_s). The scenario line charts repeat BASE at Target Exists, On Surface, and None; these are the same runs, not extra observations. Findings overlap and their percentages need not sum to 100%; they describe detected findings rather than proven causes.
+TCPL means action-based completion efficiency (JSON tcae); TC-Steps is not exported. SPL uses high-level action counts; the step-based variant is SPL_S (spl_s). The scenario line charts repeat BASE at Target Exists, On Surface, and None; these are the same runs, not extra observations. Findings overlap and their percentages need not sum to 100%; they describe detected findings rather than proven causes.
 
 metric_percentages.csv reports overall, per-task, and per-memory percentages. Missing metric values are excluded rather than replaced with zero. manifest.json records the source hashes and export dimensions.
 ''')

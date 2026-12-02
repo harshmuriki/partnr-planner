@@ -8,8 +8,10 @@ description: Analyze a finished RailPlanner sweep - build baseline_results.json 
 Paths are relative to the repo root; habitat-llm env for matplotlib/row building. Everything here is offline.
 Reference batches: rail planner `results/rail_planner_5reps_20261028` (T4 = basket rerun; owned by another
 session, read only), oracle end-of-plan `results/rail_end_of_plan_feedback_5reps_20261029`, oracle new-info
-`results/rail_replan_trigger_oracle_5reps_20261029`. Baselines with VLM-TAMP T4 basket rerun:
-`results/all_baselines_5reps_vlmtamp_t4basket_20261030/baseline_results.json`.
+`results/rail_replan_trigger_oracle_5reps_20261029`. Baselines (VLM-TAMP next_to rerun, T7 rescored for the
+set_predicate number>1 evaluator fix): `results/all_baselines_5reps_t7evalfix_20261201/baseline_results.json`.
+Rail sweeps scored before 2026-12-01 over-count T7 (only the stuffed toy in wardrobe_2 counted as both toys);
+rescore them with `.claude/skills/baseline-batch-rebuild/rescore_t7_number_fix.py` before comparing T7.
 
 Paper order and colors (Okabe-Ito): ReAct #D55E00, VLM-TAMP #0072B2, TRU-POMDP #CC79A7, Rail #009E73,
 Rail + end-of-plan replanning #E69F00, Rail + new-info replanning #56B4E9.
