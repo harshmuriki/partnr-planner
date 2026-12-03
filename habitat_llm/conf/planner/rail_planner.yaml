@@ -17,6 +17,11 @@ plan_config:
   # every_step / any_change runs.
   replan_trigger: failure
   max_proactive_replans: 30
+  # Deployable. After the VLM's own opened-door/opened-drawer subgoal succeeds, replan if opening showed new
+  # objects or it was the last subgoal (otherwise the episode ends as plan_completed before the VLM sees inside).
+  # Only Explore triggers this in the base planner. Opens inside other subgoals (pick from / place into a
+  # container) never replan. Counts toward max_vlm_cycles, not max_proactive_replans. false = old behaviour.
+  replan_after_inspect: true
   # Privileged placement oracle (an upper bound, not deployable): reads the
   # episode's is_on_top / is_inside / is_next_to goals.
   #   none | hint (destinations in the VLM prompt) | place (next_to in Place calls) | full

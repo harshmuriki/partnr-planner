@@ -66,6 +66,10 @@ from habitat_llm.utils.movable_containers import container_bounds
 from habitat_llm.utils.sim import is_open as sim_is_open
 
 
+# Subgoals the VLM uses to open furniture (and look inside it); see replan_after_inspect.
+INSPECT_PREDS = ("opened-door", "opened-drawer", "open", "opened")
+
+
 class RailPlanner(VlmTampPddlPlanner):
     # Appended to the VLM's predicate list (Turn 2).
     EXTRA_SUBGOALS = (
@@ -85,6 +89,11 @@ class RailPlanner(VlmTampPddlPlanner):
         self._goal_entities = None
         self._proactive_replans = 0
         self._replan_pending = False
+        # Replan after the VLM's own opened-door/opened-drawer subgoal when it showed new objects or ended the
+        # branch. Without it, an Open used to look inside never reaches the VLM (only Explore triggers a replan).
+        self.replan_after_inspect = bool(self.plan_config.get("replan_after_inspect", False))
+        self._inspect_known = None
+        self._inspect_replan_target = None
         self.end_of_plan_check = str(self.plan_config.get("end_of_plan_check", "none"))
         if self.end_of_plan_check not in END_OF_PLAN_CHECKS:
             raise ValueError(
@@ -178,8 +187,10 @@ class RailPlanner(VlmTampPddlPlanner):
                 if self._mode == "explore":
                     return self._explore_step(instruction, observations, world_graphs, agent_uid)
 
+        inspect_target = getattr(self, "_inspect_replan_target", None)
         reason = (
             "new_observation" if self._replan_pending
+            else "opened_furniture" if inspect_target
             else "plan_finished" if self._end_replan_pending
             else "object_task_done" if getattr(self, "_task_advance_pending", False)
             else None
@@ -187,11 +198,14 @@ class RailPlanner(VlmTampPddlPlanner):
         if reason and not self.last_high_level_actions and not self.is_done:
             # Same prompt for every trigger: the robot's own observations only.
             self._replan_pending = self._end_replan_pending = self._task_advance_pending = False
+            self._inspect_replan_target = None
             self._vprint_header(f"REPLANNING ({reason})", "yellow")
             if reason == "object_task_done":
                 self._advance_object_task(instruction, observations, world_graph)
             elif reason == "plan_finished" and self._end_feedback:
                 self._replan_with_feedback(instruction, observations, world_graph)
+            elif reason == "opened_furniture":
+                self._observe_and_continue(instruction, observations, world_graph, reason, target=inspect_target)
             else:
                 self._observe_and_continue(instruction, observations, world_graph, reason)
             self._trigger_prev_snapshot = self._trigger_snapshot(world_graph, agent_uid)
@@ -201,8 +215,12 @@ class RailPlanner(VlmTampPddlPlanner):
             return {}, info, self.is_done
 
         hl_before = dict(self.last_high_level_actions)
+        inspect_on = getattr(self, "replan_after_inspect", False)
+        sg_before = (self.branch_idx, self.subgoal_idx, list(self._active_subgoals)) if inspect_on else None
         out = super().get_next_action(instruction, observations, world_graphs)
         self._note_explored(hl_before.get(agent_uid), (out[1].get("responses") or {}).get(agent_uid))
+        if inspect_on:
+            self._note_inspect(hl_before.get(agent_uid), out[1], sg_before, world_graph, agent_uid)
         if self._end_replan_pending or getattr(self, "_task_advance_pending", False):
             # _finish_planning refused plan_completed (end-of-plan check, or the next object task): keep going.
             return {}, self._planner_info(agent_uid, hl_override={}), False
@@ -563,6 +581,40 @@ class RailPlanner(VlmTampPddlPlanner):
             if replan:
                 return
         super()._finish_planning(reason, evidence)
+
+    def _note_inspect(self, hl_before, info, sg_before, world_graph, agent_uid: int) -> None:
+        """replan_after_inspect: after an opened-door/opened-drawer subgoal of the VLM's own plan finishes with a
+        successful Open, replan if opening showed new objects or the branch has no subgoals left. Opens that
+        the expanders add inside other subgoals (pick from / place into a closed container) never replan."""
+        if self.is_done or getattr(self, "_mode", "") == "explore":
+            return
+        hl_now = self.last_high_level_actions.get(agent_uid)
+        if hl_now and hl_now[0] == "Open" and hl_now != hl_before:
+            # An Open was just issued: remember the known objects before the door opens.
+            self._inspect_known = {obj.name for obj in world_graph.get_all_objects()}
+            return
+        if not hl_before or hl_before[0] != "Open" or hl_now:
+            return
+        response = (info.get("responses") or {}).get(agent_uid)
+        if not response or self._response_failed(response):
+            return
+        branch, idx, subgoals = sg_before
+        if branch != self.branch_idx or self.subgoal_idx != idx + 1 or idx >= len(subgoals):
+            return  # the Open was one step of a subgoal that is not finished yet
+        pred, _args = self._parse_subgoal(subgoals[idx])
+        if pred not in INSPECT_PREDS:
+            return
+        known = self._inspect_known  # None if the Open's start was not seen: count no new objects
+        new_objects = [] if known is None else sorted({o.name for o in world_graph.get_all_objects()} - known)
+        self._inspect_known = None
+        branch_finished = self.subgoal_idx >= len(self._active_subgoals)
+        fire = bool(new_objects) or branch_finished
+        if fire:
+            self._inspect_replan_target = str(hl_before[1])
+            self._trace_append(f"Replan after opening {hl_before[1]}: new objects {new_objects or 'none'}"
+                               + ("; branch finished" if branch_finished else ""))
+        self._log_event({"event": "inspect_replan", "subgoal": subgoals[idx], "target": str(hl_before[1]),
+                         "new_objects": new_objects, "branch_finished": branch_finished, "fired": fire})
 
     def _note_explored(self, hl_action, response) -> None:
         """Remember rooms a physical Explore skill finished in (the base only tracks fast explore)."""
