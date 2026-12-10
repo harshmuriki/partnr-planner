@@ -65,9 +65,7 @@ Move both packages to the living-room center table and place them next to each o
 - is_on_top(box_0, table_16)
 - is_on_top(box_1, table_16)
 - is_on_top(scissors_0, table_16)
-- is_next_to(box_0, box_1)
-- is_next_to(scissors_0, box_0)
-- is_next_to(scissors_0, box_1)
+- is_clustered(box_0, box_1, scissors_0) (all three adjacent as a group: each next to at least one other, chained/transitive allowed)
 - Distractors (board_game_0, distractor_knife_0, screwdriver_0) must not be used in place of the task objects; they have no placement goals.
 
 ## Spawn / planner notes

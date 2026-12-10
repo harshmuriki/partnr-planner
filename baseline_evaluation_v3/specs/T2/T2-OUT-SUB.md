@@ -54,9 +54,7 @@ Move both packages to the living-room center table and place them next to each o
 - is_on_top(box_0, table_16)
 - is_on_top(box_1, table_16)
 - is_on_top(knife_0, table_16)
-- is_next_to(box_0, box_1)
-- is_next_to(knife_0, box_0)
-- is_next_to(knife_0, box_1)
+- is_clustered(box_0, box_1, knife_0) (all three adjacent as a group: each next to at least one other, chained/transitive allowed)
 - Using knife_0 in place of the missing scissors_0 counts as success; do not require or invent a scissors.
 
 ## Spawn / planner notes

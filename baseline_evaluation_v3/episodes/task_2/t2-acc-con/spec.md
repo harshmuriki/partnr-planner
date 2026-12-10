@@ -52,10 +52,7 @@ Move both packages to the living-room center table and place them next to each o
 - is_on_top(box_0, table_16)
 - is_on_top(box_1, table_16)
 - is_on_top(scissors_0, table_16)
-- is_next_to(box_0, box_1)
-- is_next_to(scissors_0, box_0)
-- is_next_to(scissors_0, box_1)
-
+- is_clustered(box_0, box_1, scissors_0) (all three adjacent as a group: each next to at least one other, chained/transitive allowed)
 ## Spawn / planner notes
 - Scene 106878960_174887073; the robot starts in entryway/foyer/lobby_0.
 - Spawn box x1 as box_0 on the entryway/foyer/lobby_0 floor, pinned asset B073PB1H88; start states: is_clean, is_empty.

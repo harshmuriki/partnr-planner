@@ -61,7 +61,7 @@ Heat up the bread, bring it to the desk in the bedroom the robot was initially a
 - hand_towel_0: on table_11 (bedroom_2), is_clean, next to bread_0
 - lamp_living_0: on table_2 (living_room_0), is_clean, is_empty, is_powered_off
 - dirty_hand_towel_0: on shelves_11 (bathroom_2), is_dirty
-- bread_25_0: on counter_0 (kitchen_0)
+- bread_25_0: on counter_0 (kitchen_0) (or swapped with bread_0: either bread may be the one served)
 - supplement_bottle_0: on table_7 (dining_room_0), is_clean, is_empty
 
 ## Initial robot memory
@@ -71,6 +71,7 @@ Heat up the bread, bring it to the desk in the bedroom the robot was initially a
 - supplement_bottle_0: on table_7 (dining_room_0), is_clean, is_empty, next to bottle_0
 
 ## Success criteria
+- Either bread counts as "the bread" (bread_0 or bread_25_0; the two are visually indistinguishable and only bread_25_0 is in the robot's initial memory). Every bread condition below must hold for the SAME bread (SameArgConstraint).
 - is_inside(bread_0, microwave_0)
 - is_waited_inside(bread_0, microwave_0)
 - order: is_waited_inside(bread_0, microwave_0) before is_on_top(bread_0, table_11)
@@ -83,7 +84,7 @@ Heat up the bread, bring it to the desk in the bedroom the robot was initially a
 - is_filled(bottle_0)
 - is_clean(hand_towel_0)
 - is_powered_off(lamp_living_0)
-- Distractors (dirty_hand_towel_0, bread_25_0, supplement_bottle_0) must not be used in place of the task objects; they have no placement goals.
+- Distractors (dirty_hand_towel_0, supplement_bottle_0) must not be used in place of the task objects; they have no placement goals.
 
 ## Spawn / planner notes
 - Scene 104348010_171512832; the robot starts in bedroom_2.
@@ -96,5 +97,5 @@ Heat up the bread, bring it to the desk in the bedroom the robot was initially a
 - Spawn bottle x1 as supplement_bottle_0 on table_7 (dining_room_0), next to bottle_0, pinned asset Theanine; start states: is_clean, is_empty.
 - The master-bedroom desk is the vanity desk table_11 (bedroom_2); 'master' has no scene referent, so the instruction says 'bedroom'. The living-room lights are the spawned lamp_living_0.
 - The scene's fridge is in the garage (fridge_0). Kitchen cabinet_0 has no interior receptacle, so the bread cabinet is cabinet_1. No bathroom furniture has an interior receptacle, so the towel cabinet is cabinet_23 in the laundry room.
-- The sheet's 'baguette' distractor is bread_25_0 (Bread_25). Heating has no object state, so evaluation requires bread_0 to be placed inside microwave_0 (kitchen_0), followed by a completed Wait action while the bread remains inside throughout, before delivery to table_11. The existing Wait skill duration is unchanged; microwave power and door state are not additional requirements. Bread need not remain in the microwave at episode end.
+- The sheet's 'baguette' distractor is bread_25_0 (Bread_25). Heating has no object state, so evaluation requires the bread (bread_0 or bread_25_0, the same one throughout; see Success criteria) to be placed inside microwave_0 (kitchen_0), followed by a completed Wait action while the bread remains inside throughout, before delivery to table_11. The existing Wait skill duration is unchanged; microwave power and door state are not additional requirements. Bread need not remain in the microwave at episode end.
 - The Accurate, Incomplete and Outdated versions of this variant spawn exactly the same objects, assets, placements and states; only the robot's initial memory differs.
